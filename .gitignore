@@ -1,0 +1,7 @@
+backend/.env
+backend/node_modules/
+backend/*.sqlite
+backend/*.sqlite-shm
+backend/*.sqlite-wal
+*.log
+C:/Users/yugo0/cloudflared.exe
