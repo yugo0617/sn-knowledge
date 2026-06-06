@@ -6,8 +6,24 @@ const { analyzeUpdateSet } = require('../services/openai');
 
 const router = express.Router();
 
+function resolveProject(requestProject) {
+  // 1. Webhookボディに project が含まれていればそれを優先
+  if (requestProject) return requestProject;
+
+  // 2. .env の SN_INSTANCE URL とインスタンステーブルを照合してプロジェクトを取得
+  const snUrl = (process.env.SN_INSTANCE || '').replace(/\/$/, '');
+  if (!snUrl) return '';
+  const row = db.prepare(`
+    SELECT p.name FROM projects p
+    JOIN instances i ON p.instance_id = i.id
+    WHERE REPLACE(i.url, '/', '') LIKE ?
+    LIMIT 1
+  `).get(`%${snUrl.replace(/^https?:\/\//, '')}%`);
+  return row?.name || '';
+}
+
 router.post('/update-set-complete', async (req, res) => {
-  const { sys_id, name } = req.body;
+  const { sys_id, name, project } = req.body;
   if (!sys_id) return res.status(400).json({ error: 'sys_id is required' });
 
   const existing = db.prepare('SELECT id FROM records WHERE sn_sys_id=?').get(sys_id);
@@ -19,11 +35,13 @@ router.post('/update-set-complete', async (req, res) => {
 
     const id = uuidv4();
     const today = new Date().toISOString().slice(0, 10);
+    const resolvedProject = resolveProject(project);
+
     db.prepare(`
       INSERT INTO records
         (id,target_type,tables,view_name,screen_path,script_type,
-         title,why,rejected,note,update_set,impact,date,status,sn_sys_id)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+         title,why,rejected,note,update_set,impact,date,status,sn_sys_id,project)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
     `).run(
       id,
       analysis.targetType || 'logic',
@@ -39,7 +57,8 @@ router.post('/update-set-complete', async (req, res) => {
       analysis.impact || 'low',
       today,
       'draft',
-      sys_id
+      sys_id,
+      resolvedProject
     );
 
     res.json({ ok: true, id });

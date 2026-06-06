@@ -21,6 +21,8 @@ function toRecord(row) {
     date:       row.date        || '',
     status:     row.status,
     snSysId:    row.sn_sys_id   || null,
+    project:    row.project     || '',
+    archived:   row.archived    ? true : false,
   };
 }
 
@@ -37,8 +39,8 @@ router.post('/', (req, res) => {
   db.prepare(`
     INSERT INTO records
       (id,target_type,tables,view_name,screen_path,script_type,
-       title,why,rejected,note,update_set,impact,date,status,sn_sys_id)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+       title,why,rejected,note,update_set,impact,date,status,sn_sys_id,project)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
   `).run(
     id, b.targetType||'logic',
     JSON.stringify(b.tables||[]),
@@ -49,7 +51,8 @@ router.post('/', (req, res) => {
     b.impact||'low',
     b.date||new Date().toISOString().slice(0,10),
     b.status||'confirmed',
-    b.snSysId||null
+    b.snSysId||null,
+    b.project||''
   );
   const row = db.prepare('SELECT * FROM records WHERE id=?').get(id);
   res.status(201).json(toRecord(row));
@@ -61,7 +64,7 @@ router.put('/:id', (req, res) => {
     UPDATE records SET
       target_type=?,tables=?,view_name=?,screen_path=?,script_type=?,
       title=?,why=?,rejected=?,note=?,update_set=?,impact=?,date=?,status=?,
-      updated_at=datetime('now')
+      project=?,archived=?,updated_at=datetime('now')
     WHERE id=?
   `).run(
     b.targetType||'logic',
@@ -73,6 +76,8 @@ router.put('/:id', (req, res) => {
     b.impact||'low',
     b.date||new Date().toISOString().slice(0,10),
     b.status||'confirmed',
+    b.project||'',
+    b.archived ? 1 : 0,
     req.params.id
   );
   const row = db.prepare('SELECT * FROM records WHERE id=?').get(req.params.id);

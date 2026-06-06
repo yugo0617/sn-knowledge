@@ -190,6 +190,51 @@ mark{background:rgba(74,222,128,0.18);color:var(--accent);border-radius:2px;padd
 /* Draft */
 .tag-draft{background:rgba(251,191,36,0.1);color:var(--amber);border:1px solid rgba(251,191,36,0.3);}
 .record-card.draft{border-left:3px solid var(--amber);}
+/* Project */
+.tag-project{background:rgba(34,211,238,0.08);color:#22d3ee;border:1px solid rgba(34,211,238,0.2);}
+
+/* FAB */
+.fab{position:fixed;bottom:24px;right:24px;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#0e0f11;border:none;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.4);transition:all .15s;z-index:50;display:flex;align-items:center;justify-content:center;}
+.fab:hover{background:var(--accent2);transform:scale(1.08);}
+
+/* Settings Modal */
+.settings-sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.settings-sec-title{font-family:var(--mono);font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;}
+.inst-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;}
+.inst-form-card{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:10px;}
+.inst-card-row{display:flex;align-items:center;gap:10px;}
+.inst-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;}
+.inst-name-text{font-size:13px;font-weight:500;}
+.inst-url-text{font-family:var(--mono);font-size:11px;color:var(--text3);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+.proj-assign-table{width:100%;border-collapse:collapse;}
+.proj-assign-table th{font-family:var(--mono);font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;padding:6px 8px;border-bottom:1px solid var(--border);text-align:left;font-weight:400;}
+.proj-assign-table td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:middle;font-size:12px;}
+.proj-assign-table tr:last-child td{border-bottom:none;}
+.inst-select{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:4px 8px;color:var(--text);font-size:12px;font-family:var(--sans);outline:none;cursor:pointer;width:100%;}
+.inst-select:focus{border-color:var(--accent);}
+.inst-badge{font-family:var(--mono);font-size:9px;background:var(--accent-dim);color:var(--accent);border:1px solid rgba(74,222,128,0.25);border-radius:2px;padding:0 4px;margin-left:4px;white-space:nowrap;flex-shrink:0;}
+
+/* ── Draft Banner ── */
+.draft-banner{background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.3);border-radius:var(--radius);padding:9px 14px;display:flex;align-items:center;gap:10px;}
+.draft-banner-text{font-size:12px;color:var(--amber);flex:1;}
+
+/* ── Archive ── */
+.record-card.archived{opacity:0.5;border-style:dashed;}
+.record-card.archived:hover{opacity:0.75;}
+
+/* ── Links ── */
+.link-chip{display:inline-flex;align-items:center;gap:4px;background:rgba(96,165,250,0.1);border:1px solid rgba(96,165,250,0.2);border-radius:3px;padding:2px 7px;font-size:11px;color:var(--blue);font-family:var(--mono);}
+.link-chip button{background:none;border:none;color:var(--blue);cursor:pointer;font-size:12px;padding:0 0 0 2px;opacity:.6;line-height:1;}
+.link-chip button:hover{opacity:1;}
+.links-wrap{display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+.link-search-wrap{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:8px;margin-top:6px;display:flex;flex-direction:column;gap:6px;}
+.link-results{display:flex;flex-direction:column;gap:2px;max-height:160px;overflow-y:auto;}
+.link-result-row{padding:5px 8px;border-radius:3px;cursor:pointer;font-size:12px;color:var(--text2);transition:background .1s;}
+.link-result-row:hover{background:var(--bg2);color:var(--text);}
+
+/* ── SN直リンク ── */
+a.tag{text-decoration:none;}
+a.tag-uset:hover{background:rgba(96,165,250,0.15);color:var(--blue);border-color:rgba(96,165,250,0.35);}
 </style>
 </head>
 <body>
@@ -202,6 +247,7 @@ mark{background:rgba(74,222,128,0.18);color:var(--accent);border-radius:2px;padd
     <div class="topbar-right">
       <button class="btn" onclick="exportJSON()">↓ Export</button>
       <button class="btn" onclick="openImport()">↑ Import</button>
+      <button class="btn" onclick="openSettings()">⚙ 設定</button>
       <button class="btn btn-primary" onclick="openNew()">+ New Record</button>
     </div>
   </header>
@@ -266,6 +312,19 @@ mark{background:rgba(74,222,128,0.18);color:var(--accent);border-radius:2px;padd
         <span class="filter-dot" style="background:var(--text3)"></span>Low<span class="filter-count" id="imp-low">0</span>
       </div>
     </div>
+
+    <hr class="sb-divider">
+
+    <div class="sb-section">プロジェクト</div>
+    <div class="filter-group" id="project-filters"></div>
+
+    <hr class="sb-divider">
+    <div class="filter-group">
+      <div class="filter-item" id="archive-toggle" onclick="toggleArchiveView()">
+        <span class="filter-dot" style="background:var(--text3)"></span>アーカイブ
+        <span class="filter-count" id="archive-count">0</span>
+      </div>
+    </div>
   </aside>
 
   <!-- Main -->
@@ -281,6 +340,12 @@ mark{background:rgba(74,222,128,0.18);color:var(--accent);border-radius:2px;padd
         <option value="alpha">タイトル順</option>
       </select>
     </div>
+    <div id="draft-banner" style="display:none;padding:10px 24px 0">
+      <div class="draft-banner">
+        <span class="draft-banner-text" id="draft-banner-text"></span>
+        <button class="btn" onclick="confirmAllDrafts()">✓ 一括確定</button>
+      </div>
+    </div>
     <div class="record-list" id="record-list"></div>
   </main>
 </div>
@@ -293,6 +358,14 @@ mark{background:rgba(74,222,128,0.18);color:var(--accent);border-radius:2px;padd
       <button class="modal-close" onclick="closeModal()">✕</button>
     </div>
     <div class="modal-body">
+
+      <!-- テンプレート選択 -->
+      <div class="field-group" id="template-row" style="display:none">
+        <div class="field-label">テンプレートから入力</div>
+        <select class="field-select" id="f-template" onchange="applyTemplate(this.value)">
+          <option value="">— テンプレートを選択 —</option>
+        </select>
+      </div>
 
       <!-- Step1: 対象タイプ -->
       <div class="field-group">
@@ -328,6 +401,13 @@ mark{background:rgba(74,222,128,0.18);color:var(--accent);border-radius:2px;padd
       <div class="field-group">
         <div class="field-label">タイトル <span class="req">*</span></div>
         <input class="field-input" id="f-title" placeholder="この仕様決定の一言まとめ">
+      </div>
+
+      <!-- プロジェクト -->
+      <div class="field-group">
+        <div class="field-label">プロジェクト</div>
+        <input class="field-input" id="f-project" placeholder="例: ITO Portal, Incident Management v2" list="project-datalist">
+        <datalist id="project-datalist"></datalist>
       </div>
 
       <!-- スクリプト種別 / Update Set / 影響度 -->
@@ -390,6 +470,120 @@ mark{background:rgba(74,222,128,0.18);color:var(--accent);border-radius:2px;padd
   </div>
 </div>
 
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settings-modal">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-header">
+      <div class="modal-title">設定</div>
+      <button class="modal-close" onclick="closeSettings()">✕</button>
+    </div>
+    <div class="modal-body" style="gap:20px">
+
+      <!-- Instances -->
+      <div>
+        <div class="settings-sec-header">
+          <span class="settings-sec-title">接続インスタンス</span>
+          <button class="btn" onclick="toggleAddInstForm()">+ 追加</button>
+        </div>
+        <div id="inst-list" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div id="add-inst-form" style="display:none;margin-top:8px">
+          <div class="inst-form-card">
+            <div class="field-row">
+              <div class="field-group">
+                <div class="field-label">名前 <span class="req">*</span></div>
+                <input class="field-input" id="ni-name" placeholder="例: PDI, Dev, Test">
+              </div>
+              <div class="field-group">
+                <div class="field-label">URL <span class="req">*</span></div>
+                <input class="field-input" id="ni-url" placeholder="https://xxx.service-now.com">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <div class="field-label">ユーザー名 <span class="req">*</span></div>
+                <input class="field-input" id="ni-user" placeholder="admin">
+              </div>
+              <div class="field-group">
+                <div class="field-label">パスワード</div>
+                <input class="field-input" id="ni-pass" type="password" placeholder="••••••••">
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end">
+              <button class="btn" onclick="toggleAddInstForm()">キャンセル</button>
+              <button class="btn btn-primary" onclick="saveNewInst()">追加</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:0">
+
+      <!-- Projects -->
+      <div>
+        <div class="settings-sec-header">
+          <span class="settings-sec-title">プロジェクト — インスタンス割当</span>
+        </div>
+        <p style="font-size:11px;color:var(--text3);margin-bottom:10px;line-height:1.6">レコードに設定されているプロジェクト名と接続インスタンスを紐付けます。</p>
+        <div id="proj-assign-wrap"></div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:0">
+
+      <!-- Templates -->
+      <div>
+        <div class="settings-sec-header">
+          <span class="settings-sec-title">テンプレート管理</span>
+          <button class="btn" onclick="toggleAddTmplForm()">+ 追加</button>
+        </div>
+        <p style="font-size:11px;color:var(--text3);margin-bottom:10px;line-height:1.6">New Record 時にテンプレートから入力内容を補完できます。</p>
+        <div id="tmpl-list" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div id="add-tmpl-form" style="display:none;margin-top:8px">
+          <div class="inst-form-card">
+            <div class="field-row">
+              <div class="field-group">
+                <div class="field-label">テンプレート名 <span class="req">*</span></div>
+                <input class="field-input" id="nt-name" placeholder="例: Business Rule 標準">
+              </div>
+              <div class="field-group">
+                <div class="field-label">対象タイプ</div>
+                <select class="field-select" id="nt-type">
+                  <option value="logic">テーブル / ロジック</option>
+                  <option value="form">画面 / フォーム定義</option>
+                  <option value="ux">UI / 体験</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <div class="field-label">スクリプト種別</div>
+                <input class="field-input" id="nt-scripttype" placeholder="例: Business Rule">
+              </div>
+              <div class="field-group">
+                <div class="field-label">対象テーブル（カンマ区切り）</div>
+                <input class="field-input" id="nt-tables" placeholder="例: incident, problem">
+              </div>
+            </div>
+            <div class="field-group">
+              <div class="field-label">「なぜ」のひな形</div>
+              <textarea class="field-textarea" id="nt-why" style="min-height:52px" placeholder="テンプレートとして使う「なぜ」の文章"></textarea>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end">
+              <button class="btn" onclick="toggleAddTmplForm()">キャンセル</button>
+              <button class="btn btn-primary" onclick="saveNewTemplate()">追加</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeSettings()">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<button class="fab" onclick="openNew()" title="New Record">＋</button>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -420,8 +614,15 @@ let editingId = null;
 let activeTargetType = 'all';
 let activeSubFilter = 'all';
 let activeImpact = 'all';
+let activeProject = 'all';
 let currentModalType = 'logic';
 let tableTags = [];
+let instancesData = [];
+let projectsData  = [];
+let showArchived   = false;
+let linksCache     = {};
+let templatesData  = [];
+let savedFormState = null;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━
 // API
@@ -435,6 +636,16 @@ async function load(){
     showToast('バックエンドに接続できません。サーバーを起動してください。');
     records = [];
   }
+  try {
+    const [iRes, pRes, tRes] = await Promise.all([
+      fetch(`${API}/instances`),
+      fetch(`${API}/projects`),
+      fetch(`${API}/templates`),
+    ]);
+    instancesData = await iRes.json();
+    projectsData  = await pRes.json();
+    templatesData = await tRes.json();
+  } catch(e) { /* settings API not critical */ }
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -459,24 +670,40 @@ function setSubFilter(val, el){
   el.classList.add('active');
   applyFilters();
 }
+function setProjectFilter(val, el){
+  activeProject = val;
+  document.querySelectorAll('.project-filter-item').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+  applyFilters();
+}
 
 function applyFilters(){
   const q = document.getElementById('search-input').value.toLowerCase();
   const sort = document.querySelector('.sort-select').value;
 
   let filtered = records.filter(r=>{
+    if(!showArchived && r.archived) return false;
+    if(showArchived && !r.archived) return false;
     if(activeTargetType !== 'all' && r.targetType !== activeTargetType) return false;
     if(activeImpact !== 'all' && r.impact !== activeImpact) return false;
-    if(activeSubFilter !== 'all'){
-      // テーブルタイプならテーブル名でフィルタ、それ以外はscriptTypeでフィルタ
-      if(activeTargetType === 'logic' || activeTargetType === 'form'){
-        if(!(r.tables||[]).includes(activeSubFilter)) return false;
+    if(activeProject !== 'all'){
+      if(activeProject === '[未設定]'){
+        if(r.project) return false;
       } else {
+        if(r.project !== activeProject) return false;
+      }
+    }
+    if(activeSubFilter !== 'all'){
+      if(activeTargetType === 'ux'){
         if(r.scriptType !== activeSubFilter) return false;
+      } else if(activeSubFilter === '[共通]'){
+        if((r.tables||[]).length > 0) return false;
+      } else {
+        if(!(r.tables||[]).includes(activeSubFilter)) return false;
       }
     }
     if(q){
-      const blob = [r.title, r.why, r.note, r.updateSet, r.scriptType,
+      const blob = [r.title, r.why, r.note, r.updateSet, r.scriptType, r.project||'',
         r.viewName, r.screenPath, ...(r.tables||[]), ...(r.rejected||[])].join(' ').toLowerCase();
       if(!blob.includes(q)) return false;
     }
@@ -495,22 +722,35 @@ function applyFilters(){
 // サイドバー更新
 // ━━━━━━━━━━━━━━━━━━━━━━━━━
 function updateSidebar(){
-  // タイプカウント
-  document.getElementById('cnt-all').textContent   = records.length;
-  document.getElementById('cnt-logic').textContent = records.filter(r=>r.targetType==='logic').length;
-  document.getElementById('cnt-form').textContent  = records.filter(r=>r.targetType==='form').length;
-  document.getElementById('cnt-ux').textContent    = records.filter(r=>r.targetType==='ux').length;
+  const active = records.filter(r=>!r.archived);
 
-  // 影響度カウント
-  document.getElementById('imp-all').textContent  = records.length;
-  document.getElementById('imp-high').textContent = records.filter(r=>r.impact==='high').length;
-  document.getElementById('imp-low').textContent  = records.filter(r=>r.impact==='low').length;
+  // タイプカウント（アーカイブ除外）
+  document.getElementById('cnt-all').textContent   = active.length;
+  document.getElementById('cnt-logic').textContent = active.filter(r=>r.targetType==='logic').length;
+  document.getElementById('cnt-form').textContent  = active.filter(r=>r.targetType==='form').length;
+  document.getElementById('cnt-ux').textContent    = active.filter(r=>r.targetType==='ux').length;
 
-  // サブフィルタ
+  // 影響度カウント（アーカイブ除外）
+  document.getElementById('imp-all').textContent  = active.length;
+  document.getElementById('imp-high').textContent = active.filter(r=>r.impact==='high').length;
+  document.getElementById('imp-low').textContent  = active.filter(r=>r.impact==='low').length;
+
+  // アーカイブカウント
+  document.getElementById('archive-count').textContent = records.filter(r=>r.archived).length;
+
+  // アーカイブトグルのアクティブ状態
+  const archiveToggle = document.getElementById('archive-toggle');
+  if(showArchived){
+    archiveToggle.classList.add('active');
+  } else {
+    archiveToggle.classList.remove('active');
+  }
+
+  // サブフィルタ（アーカイブ除外ベース）
   const lbl = document.getElementById('sub-filter-label');
   const cont = document.getElementById('sub-filters');
 
-  const scope = activeTargetType==='all' ? records : records.filter(r=>r.targetType===activeTargetType);
+  const scope = (activeTargetType==='all' ? active : active.filter(r=>r.targetType===activeTargetType));
 
   if(activeTargetType === 'ux'){
     // UXはscriptTypeで絞る
@@ -529,22 +769,65 @@ function updateSidebar(){
       + Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>makeSubItem(k,k,v,activeSubFilter===k)).join('')
       + (noneCount>0 ? makeSubItem('[共通]','[共通]',noneCount,activeSubFilter==='[共通]') : '');
   }
+
+  // プロジェクトフィルタ（アーカイブ除外）
+  const projCounts = {};
+  active.forEach(r=>{ if(r.project) projCounts[r.project]=(projCounts[r.project]||0)+1; });
+  const noProjectCount = active.filter(r=>!r.project).length;
+  const projCont = document.getElementById('project-filters');
+  projCont.innerHTML = makeProjItem('all','すべて',active.length,activeProject==='all')
+    + Object.entries(projCounts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>makeProjItem(k,k,v,activeProject===k)).join('')
+    + (noProjectCount>0 ? makeProjItem('[未設定]','[未設定]',noProjectCount,activeProject==='[未設定]') : '');
+
+  // プロジェクト datalist 更新
+  const dl = document.getElementById('project-datalist');
+  if(dl){
+    const projects = [...new Set(records.map(r=>r.project).filter(Boolean))];
+    dl.innerHTML = projects.map(p=>`<option value="${escHtml(p)}">`).join('');
+  }
 }
 function makeSubItem(val, label, count, isActive){
   const safeVal = escHtml(val).replace(/'/g,'&#39;');
   return `<div class="filter-item sub-filter-item ${isActive?'active':''}" onclick="setSubFilter('${safeVal}',this)">
     <span class="filter-dot" style="background:var(--text3)"></span>${escHtml(label)}<span class="filter-count">${count}</span></div>`;
 }
+function makeProjItem(val, label, count, isActive){
+  const safeVal = escHtml(val).replace(/'/g,'&#39;');
+  const proj = projectsData.find(p=>p.name===val);
+  const badge = proj?.instance_name ? `<span class="inst-badge">${escHtml(proj.instance_name)}</span>` : '';
+  return `<div class="filter-item project-filter-item ${isActive?'active':''}" onclick="setProjectFilter('${safeVal}',this)">
+    <span class="filter-dot" style="background:#22d3ee;opacity:${isActive?1:0.4}"></span>${escHtml(label)}${badge}<span class="filter-count">${count}</span></div>`;
+}
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━
 // レンダリング
 // ━━━━━━━━━━━━━━━━━━━━━━━━━
 function renderList(filtered, q=''){
-  document.getElementById('total-count').textContent = `${records.length} records`;
-  document.getElementById('view-sub').textContent = `${filtered.length} 件`;
+  document.getElementById('total-count').textContent = `${records.filter(r=>!r.archived).length} records`;
 
   const titleMap = { all:'All Records', logic:'テーブル / ロジック', form:'画面 / フォーム定義', ux:'UI / 体験' };
-  document.getElementById('view-title').textContent = titleMap[activeTargetType];
+  if(showArchived){
+    document.getElementById('view-title').textContent = 'アーカイブ';
+    document.getElementById('view-sub').textContent = `${filtered.length} 件`;
+  } else if(activeProject !== 'all'){
+    const projLabel = activeProject === '[未設定]' ? '[未設定]' : activeProject;
+    document.getElementById('view-title').textContent = projLabel;
+    const proj = projectsData.find(p=>p.name===activeProject);
+    document.getElementById('view-sub').textContent = `${filtered.length} 件${proj?.instance_name?' · '+proj.instance_name:''}`;
+  } else {
+    document.getElementById('view-title').textContent = titleMap[activeTargetType];
+    document.getElementById('view-sub').textContent = `${filtered.length} 件`;
+  }
+
+  // ドラフトバナー制御（アーカイブビューでは非表示）
+  const draftBanner = document.getElementById('draft-banner');
+  const allDrafts = records.filter(r=>r.status==='draft'&&!r.archived);
+  if(!showArchived && allDrafts.length>0){
+    draftBanner.style.display='';
+    document.getElementById('draft-banner-text').textContent = `★ AIドラフト ${allDrafts.length}件 — 確認が必要です`;
+  } else {
+    draftBanner.style.display='none';
+  }
 
   const el = document.getElementById('record-list');
   if(!filtered.length){
@@ -568,7 +851,21 @@ function renderList(filtered, q=''){
       idStr = r.screenPath ? `<span style="font-family:var(--mono);font-size:11px;color:var(--text2)">${hl(r.screenPath,q)}</span>` : '';
     }
 
-    return `<div class="record-card ${isDraft?'draft':''}" id="card-${r.id}" data-target-type="${tt}" onclick="toggleCard('${r.id}')">
+    // カードアクション
+    let actions = '';
+    if(r.archived){
+      actions = `
+        <button class="btn" onclick="event.stopPropagation();restoreRecord('${r.id}')">↩ 復元</button>
+        <button class="btn" style="color:var(--red);border-color:var(--red);opacity:.7" onclick="event.stopPropagation();permanentDelete('${r.id}')">✕ 完全削除</button>`;
+    } else {
+      actions = `
+        ${isDraft?`<button class="btn btn-primary" onclick="event.stopPropagation();confirmRecord('${r.id}')">✓ 確定</button>`:''}
+        <button class="btn" onclick="event.stopPropagation();editRecord('${r.id}')">✎ 編集</button>
+        <button class="btn" onclick="event.stopPropagation();copyMd('${r.id}')">⧉ MD コピー</button>
+        <button class="btn" style="color:var(--amber);border-color:rgba(251,191,36,0.4);opacity:.8" onclick="event.stopPropagation();archiveRecord('${r.id}')">⊡ アーカイブ</button>`;
+    }
+
+    return `<div class="record-card ${isDraft?'draft':''} ${r.archived?'archived':''}" id="card-${r.id}" data-target-type="${tt}" onclick="toggleCard('${r.id}')">
       <div class="card-top">
         <div class="card-title">${hl(r.title,q)}</div>
         <div class="card-date">${r.date||'—'}</div>
@@ -576,21 +873,26 @@ function renderList(filtered, q=''){
       <div class="card-meta">
         ${isDraft?'<span class="tag tag-draft">★ AI ドラフト</span>':''}
         <span class="tag ${TYPE_TAG_CLASS[tt]}">${typeLabel}</span>
+        ${r.project?`<span class="tag tag-project">${hl(r.project,q)}</span>`:''}
         ${idStr}
         ${r.scriptType?`<span class="tag tag-script">${hl(r.scriptType,q)}</span>`:''}
-        ${r.updateSet?`<span class="tag tag-uset">${hl(r.updateSet,q)}</span>`:''}
+        ${renderUSetTag(r,q)}
         <span class="tag ${r.impact==='high'?'tag-impact-high':'tag-impact-low'}">${r.impact==='high'?'⚑ High':'Low'}</span>
       </div>
       <div class="card-why">${hl(r.why,q)}</div>
       <div class="card-detail">
         ${rejected.length?`<div><div class="detail-label">却下した選択肢</div><div class="rejected-list">${rejected.map(x=>`<div class="rejected-item">${hl(x,q)}</div>`).join('')}</div></div>`:''}
         ${r.note?`<div><div class="detail-label">補足メモ</div><div class="detail-text">${hl(r.note,q)}</div></div>`:''}
-        <div class="card-actions">
-          ${isDraft?`<button class="btn btn-primary" onclick="event.stopPropagation();confirmRecord('${r.id}')">✓ 確定</button>`:''}
-          <button class="btn" onclick="event.stopPropagation();editRecord('${r.id}')">✎ 編集</button>
-          <button class="btn" onclick="event.stopPropagation();copyMd('${r.id}')">⧉ MD コピー</button>
-          <button class="btn" style="color:var(--red);border-color:var(--red);opacity:.7" onclick="event.stopPropagation();deleteRecord('${r.id}')">✕ 削除</button>
-        </div>
+        ${r.archived?'':
+          `<div>
+            <div class="detail-label" style="margin-bottom:6px">関連レコード <button class="btn" style="padding:2px 8px;font-size:11px" onclick="event.stopPropagation();showLinkSearch('${r.id}')">⊕ リンク</button></div>
+            <div class="links-wrap" id="links-${r.id}">
+              <span style="font-size:11px;color:var(--text3)">読み込み中…</span>
+            </div>
+            <div id="link-search-${r.id}" style="display:none"></div>
+          </div>`
+        }
+        <div class="card-actions">${actions}</div>
       </div>
     </div>`;
   }).join('');
@@ -605,7 +907,9 @@ function hl(text, q){
   return safe.replace(new RegExp(escHtml(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),m=>`<mark>${m}</mark>`);
 }
 function toggleCard(id){
-  document.getElementById('card-'+id)?.classList.toggle('expanded');
+  const card = document.getElementById('card-'+id);
+  card?.classList.toggle('expanded');
+  if(card?.classList.contains('expanded')) loadLinks(id);
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -617,6 +921,7 @@ function selectTargetType(tt){
   document.querySelector(`.tt-btn[data-tt="${tt}"]`).classList.add('active');
   renderIdentifierArea(tt);
   renderScriptTypeOptions(tt);
+  renderTemplateSelect(tt);
 }
 
 function renderIdentifierArea(tt){
@@ -709,8 +1014,10 @@ function updateTableDatalist(){
 function openNew(){
   editingId = null;
   tableTags = [];
+  savedFormState = null;
   document.getElementById('modal-title').textContent = 'New Decision Record';
   document.getElementById('f-title').value='';
+  document.getElementById('f-project').value=(activeProject!=='all'&&activeProject!=='[未設定]')?activeProject:'';
   document.getElementById('f-uset').value='';
   document.getElementById('f-impact').value='low';
   document.getElementById('f-why').value='';
@@ -720,16 +1027,24 @@ function openNew(){
   selectTargetType('logic');
   document.querySelectorAll('.tt-btn').forEach(b=>b.classList.remove('active'));
   document.querySelector('.tt-btn[data-tt="logic"]').classList.add('active');
+  // テンプレート行を表示
+  const tmplRow = document.getElementById('template-row');
+  if(tmplRow) tmplRow.style.display='';
+  const tmplSel = document.getElementById('f-template');
+  if(tmplSel) tmplSel.value='';
   document.getElementById('modal').classList.add('open');
+  setTimeout(()=>{ savedFormState = captureFormState(); }, 50);
 }
 
 function editRecord(id){
   const r=records.find(x=>x.id===id);
   if(!r) return;
   editingId=id;
+  savedFormState = null;
   tableTags=[...(r.tables||[])];
   document.getElementById('modal-title').textContent='Edit Record';
   document.getElementById('f-title').value=r.title||'';
+  document.getElementById('f-project').value=r.project||'';
   document.getElementById('f-uset').value=r.updateSet||'';
   document.getElementById('f-impact').value=r.impact||'low';
   document.getElementById('f-why').value=r.why||'';
@@ -739,6 +1054,9 @@ function editRecord(id){
   selectTargetType(r.targetType||'logic');
   document.querySelectorAll('.tt-btn').forEach(b=>b.classList.remove('active'));
   document.querySelector(`.tt-btn[data-tt="${r.targetType||'logic'}"]`).classList.add('active');
+  // テンプレート行を非表示（編集時は不要）
+  const tmplRow = document.getElementById('template-row');
+  if(tmplRow) tmplRow.style.display='none';
   // 識別子の値を復元
   setTimeout(()=>{
     if(r.targetType==='form'){
@@ -749,13 +1067,18 @@ function editRecord(id){
       if(sp) sp.value=r.screenPath||'';
     }
     renderTableTagChips();
-  },0);
+    savedFormState = captureFormState();
+  }, 50);
   document.getElementById('modal').classList.add('open');
 }
 
 function closeModal(){
+  if(hasUnsavedChanges()){
+    if(!confirm('未保存の変更があります。閉じますか？')) return;
+  }
   document.getElementById('modal').classList.remove('open');
   editingId=null;
+  savedFormState=null;
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -786,6 +1109,7 @@ async function saveRecord(){
     updateSet: document.getElementById('f-uset').value.trim(),
     impact:    document.getElementById('f-impact').value,
     date:      document.getElementById('f-date').value||new Date().toISOString().slice(0,10),
+    project:   document.getElementById('f-project').value.trim(),
     status:    'confirmed',
   };
 
@@ -804,6 +1128,7 @@ async function saveRecord(){
       const created = await res.json();
       records.unshift(created);
     }
+    savedFormState=null;
     closeModal(); applyFilters();
     showToast(editingId?'更新しました':'追加しました');
   } catch(e) {
@@ -896,14 +1221,490 @@ function openImport(){
   };
   input.click();
 }
+// ━━━━━━━━━━━━━━━━━━━━━━━━━
+// 設定モーダル
+// ━━━━━━━━━━━━━━━━━━━━━━━━━
+async function openSettings(){
+  await loadSettings();
+  document.getElementById('settings-modal').classList.add('open');
+}
+function closeSettings(){
+  document.getElementById('settings-modal').classList.remove('open');
+  const f=document.getElementById('add-inst-form');
+  if(f) f.style.display='none';
+}
+
+async function loadSettings(){
+  try {
+    const [iRes,pRes,tRes]=await Promise.all([
+      fetch(`${API}/instances`),
+      fetch(`${API}/projects`),
+      fetch(`${API}/templates`),
+    ]);
+    instancesData=await iRes.json();
+    projectsData =await pRes.json();
+    templatesData=await tRes.json();
+    renderInstances();
+    renderProjAssign();
+    renderTemplateSettings();
+    updateSidebar();
+  } catch(e){ showToast('設定の読み込みに失敗しました'); }
+}
+
+function toggleAddInstForm(){
+  const f=document.getElementById('add-inst-form');
+  const hidden=f.style.display==='none';
+  f.style.display=hidden?'':'none';
+  if(hidden){
+    ['ni-name','ni-url','ni-user','ni-pass'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+    document.getElementById('ni-name').focus();
+  }
+}
+
+async function saveNewInst(){
+  const name=document.getElementById('ni-name').value.trim();
+  const url =document.getElementById('ni-url').value.trim();
+  const username=document.getElementById('ni-user').value.trim();
+  const password=document.getElementById('ni-pass').value;
+  if(!name||!url||!username){ showToast('名前・URL・ユーザー名は必須です'); return; }
+  try {
+    await fetch(`${API}/instances`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,url,username,password})});
+    await loadSettings();
+    document.getElementById('add-inst-form').style.display='none';
+    showToast('インスタンスを追加しました');
+  } catch(e){ showToast('追加に失敗しました'); }
+}
+
+function renderInstances(){
+  const cont=document.getElementById('inst-list');
+  if(!cont) return;
+  if(!instancesData.length){
+    cont.innerHTML='<div style="font-size:12px;color:var(--text3);padding:6px 0">インスタンスがありません。</div>';
+    return;
+  }
+  cont.innerHTML=instancesData.map((inst,idx)=>instCardHtml(inst,idx)).join('');
+}
+
+function instCardHtml(inst,idx){
+  return `<div class="inst-card" id="ic-${idx}">
+    <div class="inst-card-row">
+      <span class="inst-dot"></span>
+      <span class="inst-name-text">${escHtml(inst.name)}</span>
+      <span class="inst-url-text">${escHtml(inst.url)}</span>
+      <button class="btn" style="padding:3px 8px;flex-shrink:0" onclick="startEditInst(${idx})">✎</button>
+      <button class="btn" style="color:var(--red);border-color:rgba(248,113,113,0.35);padding:3px 8px;flex-shrink:0" onclick="deleteInst('${inst.id}')">✕</button>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-top:4px;font-family:var(--mono)">user: ${escHtml(inst.username)}</div>
+  </div>`;
+}
+
+function startEditInst(idx){
+  const inst=instancesData[idx];
+  const card=document.getElementById(`ic-${idx}`);
+  if(!card) return;
+  card.outerHTML=`<div class="inst-form-card" id="ic-${idx}">
+    <div class="field-row">
+      <div class="field-group"><div class="field-label">名前</div><input class="field-input" id="ei-name-${idx}" value="${escHtml(inst.name)}"></div>
+      <div class="field-group"><div class="field-label">URL</div><input class="field-input" id="ei-url-${idx}" value="${escHtml(inst.url)}"></div>
+    </div>
+    <div class="field-row">
+      <div class="field-group"><div class="field-label">ユーザー名</div><input class="field-input" id="ei-user-${idx}" value="${escHtml(inst.username)}"></div>
+      <div class="field-group"><div class="field-label">パスワード（変更時のみ）</div><input class="field-input" id="ei-pass-${idx}" type="password" placeholder="変更する場合のみ入力"></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" onclick="renderInstances()">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveEditInst('${inst.id}',${idx})">保存</button>
+    </div>
+  </div>`;
+}
+
+async function saveEditInst(id,idx){
+  const name=document.getElementById(`ei-name-${idx}`)?.value.trim();
+  const url =document.getElementById(`ei-url-${idx}`)?.value.trim();
+  const username=document.getElementById(`ei-user-${idx}`)?.value.trim();
+  const password=document.getElementById(`ei-pass-${idx}`)?.value||'';
+  if(!name||!url||!username){ showToast('名前・URL・ユーザー名は必須です'); return; }
+  try {
+    await fetch(`${API}/instances/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,url,username,password})});
+    await loadSettings();
+    showToast('更新しました');
+  } catch(e){ showToast('更新に失敗しました'); }
+}
+
+async function deleteInst(id){
+  if(!confirm('このインスタンスを削除しますか？\n割り当てられたプロジェクトの接続は解除されます。')) return;
+  try {
+    await fetch(`${API}/instances/${id}`,{method:'DELETE'});
+    await loadSettings();
+    showToast('削除しました');
+  } catch(e){ showToast('削除に失敗しました'); }
+}
+
+function renderProjAssign(){
+  const wrap=document.getElementById('proj-assign-wrap');
+  if(!wrap) return;
+  if(!projectsData.length){
+    wrap.innerHTML='<div style="font-size:12px;color:var(--text3)">レコードにプロジェクトが設定されていません。</div>';
+    return;
+  }
+  const optHtml='<option value="">— 未割当 —</option>'
+    +instancesData.map(i=>`<option value="${i.id}">${escHtml(i.name)}</option>`).join('');
+  wrap.innerHTML=`<table class="proj-assign-table">
+    <thead><tr><th>プロジェクト</th><th>接続インスタンス</th><th style="text-align:right">Records</th></tr></thead>
+    <tbody>${projectsData.map((p,idx)=>`<tr>
+      <td>${escHtml(p.name)}</td>
+      <td><select class="inst-select" onchange="assignInst(${idx},this.value)">${optHtml}</select></td>
+      <td style="text-align:right;font-family:var(--mono);font-size:11px;color:var(--text3)">${p.record_count}</td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+  wrap.querySelectorAll('.inst-select').forEach((sel,idx)=>{
+    if(projectsData[idx]?.instance_id) sel.value=projectsData[idx].instance_id;
+  });
+}
+
+async function assignInst(idx,instanceId){
+  const p=projectsData[idx];
+  if(!p) return;
+  try {
+    await fetch(`${API}/projects/assign`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:p.name,instance_id:instanceId||null})});
+    p.instance_id=instanceId||null;
+    const inst=instancesData.find(i=>i.id===instanceId);
+    p.instance_name=inst?.name||null;
+    showToast('保存しました');
+    updateSidebar();
+    applyFilters();
+  } catch(e){ showToast('保存に失敗しました'); }
+}
+
 function showToast(msg){
   const t=document.getElementById('toast'); t.textContent=msg;
   t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200);
 }
 
+// ━━━━━━━━━━━━━━━━━━━━━━━━━
+// SN 直リンク
+// ━━━━━━━━━━━━━━━━━━━━━━━━━
+function getSnUpdateSetLink(r){
+  if(!r.updateSet) return null;
+  const proj = projectsData.find(p=>p.name===r.project);
+  if(!proj) return null;
+  const inst = instancesData.find(i=>i.id===proj.instance_id);
+  if(!inst) return null;
+  const base = inst.url.replace(/\/+$/,'');
+  if(r.snSysId){
+    return `${base}/sys_update_set.do?sys_id=${encodeURIComponent(r.snSysId)}`;
+  } else {
+    return `${base}/sys_update_set_list.do?sysparm_query=name=${encodeURIComponent(r.updateSet)}`;
+  }
+}
+function renderUSetTag(r, q){
+  if(!r.updateSet) return '';
+  const link = getSnUpdateSetLink(r);
+  if(link){
+    const proj = projectsData.find(p=>p.name===r.project);
+    const inst = proj ? instancesData.find(i=>i.id===proj.instance_id) : null;
+    return `<a class="tag tag-uset" href="${escHtml(link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="${escHtml(inst?.url||'')} で開く">${hl(r.updateSet,q)} ↗</a>`;
+  }
+  return `<span class="tag tag-uset">${hl(r.updateSet,q)}</span>`;
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━
+// アーカイブ
+// ━━━━━━━━━━━━━━━━━━━━━━━━━
+async function archiveRecord(id){
+  const r = records.find(x=>x.id===id); if(!r) return;
+  try {
+    const res = await fetch(`${API}/records/${id}`, {
+      method:'PUT', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({...r, archived: true}),
+    });
+    const updated = await res.json();
+    const idx = records.findIndex(x=>x.id===id);
+    if(idx>=0) records[idx]=updated;
+    applyFilters(); showToast('アーカイブしました');
+  } catch(e){ showToast('アーカイブに失敗しました'); }
+}
+async function restoreRecord(id){
+  const r = records.find(x=>x.id===id); if(!r) return;
+  try {
+    const res = await fetch(`${API}/records/${id}`, {
+      method:'PUT', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({...r, archived: false}),
+    });
+    const updated = await res.json();
+    const idx = records.findIndex(x=>x.id===id);
+    if(idx>=0) records[idx]=updated;
+    applyFilters(); showToast('復元しました');
+  } catch(e){ showToast('復元に失敗しました'); }
+}
+async function permanentDelete(id){
+  if(!confirm('完全に削除します。この操作は元に戻せません。よろしいですか？')) return;
+  try {
+    await fetch(`${API}/records/${id}`, { method:'DELETE' });
+    records = records.filter(r=>r.id!==id);
+    applyFilters(); showToast('完全削除しました');
+  } catch(e){ showToast('削除に失敗しました'); }
+}
+function toggleArchiveView(){
+  showArchived = !showArchived;
+  // アーカイブビューに入ったらフィルターをリセット
+  if(showArchived){
+    activeTargetType='all'; activeSubFilter='all'; activeImpact='all'; activeProject='all';
+    document.querySelectorAll('.type-tab').forEach(e=>e.classList.remove('active'));
+    document.querySelector('.type-tab[data-type="all"]').classList.add('active');
+    document.querySelectorAll('[data-filter="impact"]').forEach(e=>e.classList.remove('active'));
+    document.querySelector('[data-filter="impact"][data-value="all"]').classList.add('active');
+  }
+  applyFilters();
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━
+// ドラフト一括確定
+// ━━━━━━━━━━━━━━━━━━━━━━━━━
+async function confirmAllDrafts(){
+  const drafts = records.filter(r=>r.status==='draft'&&!r.archived);
+  if(!drafts.length){ showToast('ドラフトはありません'); return; }
+  if(!confirm(`${drafts.length}件のドラフトをすべて確定しますか？`)) return;
+  try {
+    const results = await Promise.all(drafts.map(r=>
+      fetch(`${API}/records/${r.id}`, {
+        method:'PUT', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({...r, status:'confirmed'}),
+      }).then(res=>res.json())
+    ));
+    results.forEach(updated=>{
+      const idx = records.findIndex(x=>x.id===updated.id);
+      if(idx>=0) records[idx]=updated;
+    });
+    applyFilters(); showToast(`${drafts.length}件を確定しました`);
+  } catch(e){ showToast('一括確定に失敗しました'); }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━
+// レコード間リンク
+// ━━━━━━━━━━━━━━━━━━━━━━━━━
+async function loadLinks(recordId){
+  const wrap = document.getElementById(`links-${recordId}`);
+  if(!wrap) return;
+  try {
+    const res = await fetch(`${API}/links/${recordId}`);
+    const linkList = await res.json();
+    linksCache[recordId] = linkList;
+    renderLinksWrap(recordId, linkList);
+  } catch(e){
+    if(wrap) wrap.innerHTML='<span style="font-size:11px;color:var(--text3)">リンクの読み込みに失敗しました</span>';
+  }
+}
+function renderLinksWrap(recordId, linkList){
+  const wrap = document.getElementById(`links-${recordId}`);
+  if(!wrap) return;
+  if(!linkList.length){
+    wrap.innerHTML='<span style="font-size:11px;color:var(--text3)">関連レコードなし</span>';
+    return;
+  }
+  wrap.innerHTML = linkList.map(({linkId, linkedId})=>{
+    const linked = records.find(x=>x.id===linkedId);
+    if(!linked) return '';
+    const label = escHtml(linked.title.length>40 ? linked.title.slice(0,40)+'…' : linked.title);
+    return `<span class="link-chip">${label}<button onclick="event.stopPropagation();removeLink('${escHtml(linkId)}','${escHtml(recordId)}')" title="リンクを解除">✕</button></span>`;
+  }).join('');
+}
+function showLinkSearch(recordId){
+  const panel = document.getElementById(`link-search-${recordId}`);
+  if(!panel) return;
+  const isVisible = panel.style.display !== 'none';
+  if(isVisible){ panel.style.display='none'; return; }
+  panel.style.display='';
+  panel.innerHTML=`
+    <div class="link-search-wrap">
+      <input class="field-input" placeholder="タイトルで検索…" oninput="filterLinkSearch('${recordId}',this.value)" style="font-size:12px;padding:6px 10px">
+      <div class="link-results" id="link-results-${recordId}"></div>
+    </div>`;
+  const input = panel.querySelector('input');
+  if(input){ input.focus(); filterLinkSearch(recordId,''); }
+}
+function filterLinkSearch(recordId, query){
+  const resultsEl = document.getElementById(`link-results-${recordId}`);
+  if(!resultsEl) return;
+  const existing = new Set((linksCache[recordId]||[]).map(l=>l.linkedId));
+  const q = query.toLowerCase();
+  const candidates = records.filter(r=>
+    r.id !== recordId &&
+    !r.archived &&
+    !existing.has(r.id) &&
+    (!q || r.title.toLowerCase().includes(q) || (r.tables||[]).some(t=>t.toLowerCase().includes(q)))
+  ).slice(0,15);
+  if(!candidates.length){
+    resultsEl.innerHTML='<div style="font-size:11px;color:var(--text3);padding:4px 8px">候補なし</div>';
+    return;
+  }
+  resultsEl.innerHTML = candidates.map(r=>`
+    <div class="link-result-row" onclick="event.stopPropagation();addLink('${recordId}','${r.id}')">
+      <span style="font-family:var(--mono);font-size:10px;color:var(--text3)">[${escHtml(r.targetType)}]</span>
+      ${escHtml(r.title)}
+    </div>`).join('');
+}
+async function addLink(fromId, toId){
+  try {
+    const res = await fetch(`${API}/links`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({from_id: fromId, to_id: toId}),
+    });
+    if(!res.ok && res.status !== 409){ showToast('リンクの作成に失敗しました'); return; }
+    await loadLinks(fromId);
+    // 検索パネルを閉じる
+    const panel = document.getElementById(`link-search-${fromId}`);
+    if(panel) panel.style.display='none';
+    showToast('リンクしました');
+  } catch(e){ showToast('リンクの作成に失敗しました'); }
+}
+async function removeLink(linkId, recordId){
+  try {
+    await fetch(`${API}/links/${linkId}`, { method:'DELETE' });
+    await loadLinks(recordId);
+    showToast('リンクを解除しました');
+  } catch(e){ showToast('リンク解除に失敗しました'); }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━
+// 未保存変更チェック
+// ━━━━━━━━━━━━━━━━━━━━━━━━━
+function captureFormState(){
+  const rejectedInputs = [...(document.getElementById('rejected-inputs')?.querySelectorAll('input')||[])].map(i=>i.value);
+  return JSON.stringify({
+    targetType: currentModalType,
+    tables: [...tableTags],
+    title: document.getElementById('f-title')?.value||'',
+    project: document.getElementById('f-project')?.value||'',
+    why: document.getElementById('f-why')?.value||'',
+    note: document.getElementById('f-note')?.value||'',
+    updateSet: document.getElementById('f-uset')?.value||'',
+    impact: document.getElementById('f-impact')?.value||'',
+    date: document.getElementById('f-date')?.value||'',
+    scriptType: document.getElementById('f-scripttype')?.value||'',
+    viewName: document.getElementById('f-viewname')?.value||'',
+    screenPath: document.getElementById('f-screenpath')?.value||'',
+    rejected: rejectedInputs,
+  });
+}
+function hasUnsavedChanges(){
+  if(!savedFormState) return false;
+  return captureFormState() !== savedFormState;
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━
+// テンプレート
+// ━━━━━━━━━━━━━━━━━━━━━━━━━
+function renderTemplateSelect(tt){
+  const tmplRow = document.getElementById('template-row');
+  if(!tmplRow) return;
+  const sel = document.getElementById('f-template');
+  if(!sel) return;
+  const filtered = templatesData.filter(t=>!tt||t.targetType===tt);
+  if(!filtered.length){
+    tmplRow.style.display='none';
+    return;
+  }
+  tmplRow.style.display='';
+  sel.innerHTML = '<option value="">— テンプレートを選択 —</option>'
+    + filtered.map(t=>`<option value="${escHtml(t.id)}">${escHtml(t.name)}</option>`).join('');
+}
+async function applyTemplate(tmplId){
+  if(!tmplId) return;
+  const tmpl = templatesData.find(t=>t.id===tmplId);
+  if(!tmpl) return;
+  // 対象タイプを変更
+  selectTargetType(tmpl.targetType);
+  document.querySelectorAll('.tt-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`.tt-btn[data-tt="${tmpl.targetType}"]`)?.classList.add('active');
+  // テーブルタグを上書き
+  if(tmpl.tables && tmpl.tables.length){
+    tableTags = [...tmpl.tables];
+    renderTableTagChips();
+  }
+  // スクリプト種別
+  if(tmpl.scriptType){
+    const sel = document.getElementById('f-scripttype');
+    if(sel){
+      // まずoptionが存在するか確認し、なければ追加
+      const exists = [...sel.options].some(o=>o.value===tmpl.scriptType);
+      if(!exists){ const opt=document.createElement('option'); opt.value=tmpl.scriptType; opt.textContent=tmpl.scriptType; sel.appendChild(opt); }
+      sel.value = tmpl.scriptType;
+    }
+  }
+  // why の上書き（タイトルは変更しない）
+  if(tmpl.why){
+    document.getElementById('f-why').value = tmpl.why;
+  }
+  // テンプレート選択をリセット（再選択できるように）
+  setTimeout(()=>{ const s=document.getElementById('f-template'); if(s) s.value=''; }, 0);
+}
+
+// テンプレート設定UI
+function renderTemplateSettings(){
+  const cont = document.getElementById('tmpl-list');
+  if(!cont) return;
+  if(!templatesData.length){
+    cont.innerHTML='<div style="font-size:12px;color:var(--text3);padding:6px 0">テンプレートがありません。</div>';
+    return;
+  }
+  cont.innerHTML = templatesData.map((t,idx)=>`
+    <div class="inst-card">
+      <div class="inst-card-row">
+        <span class="inst-dot" style="background:var(--blue)"></span>
+        <span class="inst-name-text">${escHtml(t.name)}</span>
+        <span class="inst-url-text" style="font-size:11px">${escHtml(t.targetType)} ${t.scriptType?'/ '+escHtml(t.scriptType):''}</span>
+        <button class="btn" style="color:var(--red);border-color:rgba(248,113,113,0.35);padding:3px 8px;flex-shrink:0" onclick="deleteTemplate('${t.id}')">✕</button>
+      </div>
+      ${t.tables&&t.tables.length?`<div style="font-size:11px;color:var(--text3);margin-top:4px;font-family:var(--mono)">tables: ${escHtml(t.tables.join(', '))}</div>`:''}
+    </div>`).join('');
+}
+function toggleAddTmplForm(){
+  const f = document.getElementById('add-tmpl-form');
+  const hidden = f.style.display==='none';
+  f.style.display = hidden ? '' : 'none';
+  if(hidden){
+    ['nt-name','nt-scripttype','nt-tables','nt-why'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+    const tp = document.getElementById('nt-type'); if(tp) tp.value='logic';
+    document.getElementById('nt-name').focus();
+  }
+}
+async function saveNewTemplate(){
+  const name = document.getElementById('nt-name')?.value.trim();
+  if(!name){ showToast('テンプレート名は必須です'); return; }
+  const targetType = document.getElementById('nt-type')?.value || 'logic';
+  const scriptType = document.getElementById('nt-scripttype')?.value.trim() || '';
+  const tablesRaw  = document.getElementById('nt-tables')?.value.trim() || '';
+  const tables = tablesRaw ? tablesRaw.split(',').map(s=>s.trim()).filter(Boolean) : [];
+  const why    = document.getElementById('nt-why')?.value.trim() || '';
+  try {
+    const res = await fetch(`${API}/templates`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name, targetType, scriptType, tables, why}),
+    });
+    const created = await res.json();
+    templatesData.push(created);
+    renderTemplateSettings();
+    document.getElementById('add-tmpl-form').style.display='none';
+    showToast('テンプレートを追加しました');
+  } catch(e){ showToast('追加に失敗しました'); }
+}
+async function deleteTemplate(id){
+  if(!confirm('このテンプレートを削除しますか？')) return;
+  try {
+    await fetch(`${API}/templates/${id}`, { method:'DELETE' });
+    templatesData = templatesData.filter(t=>t.id!==id);
+    renderTemplateSettings();
+    showToast('削除しました');
+  } catch(e){ showToast('削除に失敗しました'); }
+}
+
 // キーボード
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape') closeModal();
+  if(e.key==='Escape'){
+    if(document.getElementById('settings-modal').classList.contains('open')) closeSettings();
+    else closeModal();
+  }
   if((e.metaKey||e.ctrlKey)&&e.key==='k'){ e.preventDefault(); document.getElementById('search-input').focus(); }
 });
 
